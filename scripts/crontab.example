@@ -1,0 +1,25 @@
+# Company Brain sync schedule.
+#
+# To install:
+#   1. Verify your python3 path: which python3
+#   2. Replace CRON_PATH below with the absolute path to your repo
+#      (example: /Users/yourname/company-brain)
+#   3. Run: crontab -e
+#   4. Paste in the lines below
+#
+# Each script appends to .sync.log inside the repo so you can audit cron output.
+
+# Notion nightly at 02:00
+0 2 * * * cd CRON_PATH && python3 scripts/sync_notion.py >> .sync.log 2>&1
+
+# Slack weekly on Sunday at 03:00
+0 3 * * 0 cd CRON_PATH && python3 scripts/sync_slack.py >> .sync.log 2>&1
+
+# CRM daily at 04:00 (script ships with a Hubspot example; swap for your CRM)
+0 4 * * * cd CRON_PATH && python3 scripts/sync_crm.py >> .sync.log 2>&1
+
+# Radar CSV processing daily at 04:15
+15 4 * * * cd CRON_PATH && python3 scripts/sync_radar.py >> .sync.log 2>&1
+
+# Auto-commit the brain daily at 05:00 (no-op if nothing changed)
+0 5 * * * cd CRON_PATH && git add -A && (git diff --cached --quiet || git commit -m "auto-sync $(date +\%F)") >> .sync.log 2>&1
